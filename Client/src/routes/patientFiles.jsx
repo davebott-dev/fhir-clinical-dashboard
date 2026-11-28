@@ -1,9 +1,10 @@
 import {useState, useEffect} from "react";
 import {useParams} from "react-router-dom";
 import {Snackbar, Alert} from "@mui/material";
-import { Download, Edit, Delete, UploadFile, TextSnippet } from "@mui/icons-material";
+import { Download, Delete, UploadFile, TextSnippet } from "@mui/icons-material";
 import { yellow } from "@mui/material/colors";
 import { IconButton, Stack, Skeleton } from "@mui/material";
+import moment from 'moment';
 
 
 function PatientFiles() {
@@ -42,7 +43,7 @@ function PatientFiles() {
     }
 
     const handleFileUpload = (e) => {
-        const file = document.forms[0].submit() ; 
+        const file = document.forms[0].submit() ; // autosubmit form on upload
 
         setOpen(true); // Show the success Snackbar
     };
@@ -68,6 +69,7 @@ function PatientFiles() {
                         method="POST"
                         encType="multipart/form-data"
                     >
+                        {/* hidden inputs to match up with backend */}
                         <input
                         type="hidden"
                         name="patientId"
@@ -170,7 +172,7 @@ function PatientFiles() {
 
                                         <div className="mt-4 min-w-0 flex-1">
                                             <h3 className="truncate text-base font-semibold text-gray-900">
-                                                {file.name}
+                                                {file.fileName}
                                             </h3>
 
                                             <p className="mt-1 text-sm text-gray-500">
@@ -180,19 +182,13 @@ function PatientFiles() {
                                             <div className="mt-4 space-y-2 border-t border-gray-100 pt-3">
                                                 <p className="text-sm text-gray-500">
                                                     <span className="font-medium text-gray-700">Uploaded:</span>{" "}
-                                                    {file.uploadedAt}
+                                                    {moment(file.createdAt).format("MMMM DD, YYYY")}
                                                 </p>
 
                                                 <p className="text-sm text-gray-500">
                                                     <span className="font-medium text-gray-700">Uploaded by:</span>{" "}
-                                                    {file.uploadedBy}
+                                                    Practitioner ID: {file.practitionerId}
                                                 </p>
-
-                                                {file.description && (
-                                                    <p className="text-sm text-gray-500">
-                                                        {file.description}
-                                                    </p>
-                                                )}
                                             </div>
                                         </div>
 
@@ -210,14 +206,6 @@ function PatientFiles() {
                                                     title="Download file"
                                                 >
                                                     <Download fontSize="small" />
-                                                </IconButton>
-
-                                                <IconButton
-                                                    color="primary"
-                                                    size="small"
-                                                    title="Edit file"
-                                                >
-                                                    <Edit fontSize="small" />
                                                 </IconButton>
 
                                                 <IconButton
