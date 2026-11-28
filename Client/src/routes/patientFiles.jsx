@@ -1,4 +1,5 @@
 import {useState, useEffect} from "react";
+import {useParams} from "react-router-dom";
 import {Snackbar, Alert} from "@mui/material";
 import { Download, Edit, Delete, UploadFile, TextSnippet } from "@mui/icons-material";
 import { yellow } from "@mui/material/colors";
@@ -10,23 +11,28 @@ function PatientFiles() {
     const [action, setAction] = useState(''); // State to track which route to search for
     const [loading, setLoading] = useState(false); // State to track loading status
     const [patientFiles, setPatientFiles] = useState([]); // State to store patient files
+    const {patientId} = useParams();
+    const practitionerId = sessionStorage.selectedProvider;
 
     useEffect(() => {
         setLoading(true);
         const fetchData = async () => {
             try{
-               //add real API call here to fetch patient files when backend is set up
-                setTimeout(() => {
-                    console.log('Simulated API call completed');
-                }, 3000); // Simulate a 3-second delay for demonstration purposes
-                setLoading(false); // Set loading to false after data is fetched
-            } catch(error){
-                console.error('Error fetching patient files:', error);
-                setLoading(false); // Set loading to false in case of error
-            }
+                const response = await fetch(`http://localhost:5000/api/files/${patientId}`)
+                if(!response.ok) {
+                    throw new Error("Failed to fetch files for this patient.");
+                        }
+        const data = await response.json();
+        console.log("files", data);
+        setPatientFiles(data);
+      }catch(error) {
+        console.error(error);
+      } finally{
+        setLoading(false);
+      }
         };
         fetchData();
-    }, []);
+    }, [patientFiles.length]);
 
     const handleClose = (e, reason) => {
         if (reason === 'clickaway') {
@@ -36,8 +42,7 @@ function PatientFiles() {
     }
 
     const handleFileUpload = (e) => {
-        const file = e.target.files[0]; // change to document.forms[0].submit() when backend is set up to handle file uploads
-        console.log(file);
+        const file = document.forms[0].submit() ; 
 
         setOpen(true); // Show the success Snackbar
     };
@@ -59,15 +64,28 @@ function PatientFiles() {
 
                     {/* File Upload */}
                     <form
-                        action=""
+                        action="http://localhost:5000/api/files/upload"
                         method="POST"
                         encType="multipart/form-data"
                     >
+                        <input
+                        type="hidden"
+                        name="patientId"
+                        value={patientId}
+                        />
+
+                         <input
+                        type="hidden"
+                        name="practitionerId"
+                        value={practitionerId}
+                        />
+
                         <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus-within:outline-none focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-offset-2">
                             <UploadFile fontSize="small" />
                             Upload File
                             <input
                                 type="file"
+                                name = "file"
                                 className="sr-only"
                                 onChange={handleFileUpload}
                             />
@@ -200,13 +218,6 @@ function PatientFiles() {
                                                     title="Edit file"
                                                 >
                                                     <Edit fontSize="small" />
-                                                </IconButton>
-
-                                                <IconButton
-                                                    size="small"
-                                                    title="Mark as favorite"
-                                                >
-                                                    <Star sx={{ color: yellow[700] }} fontSize="small" />
                                                 </IconButton>
 
                                                 <IconButton

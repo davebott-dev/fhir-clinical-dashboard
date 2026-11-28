@@ -44,8 +44,10 @@ export const getNotes = async (req, res) => {
     export const getFiles = async(req,res) => {
         try{
             const {patientId} = req.params; 
-
             const files = await db.orm.public.File.where({patientId}).all()
+
+            return res.status(200).json(files);
+
         } catch(error) {
             console.error(error);
             res.status(500).json({
@@ -62,6 +64,7 @@ export const getNotes = async (req, res) => {
                 patientId: req.body.patientId,
                 practitionerId: req.body.practitionerId
             })
+            return res.redirect(`http://localhost:5173/patient/${req.body.patientId}/files`)
         }catch(error) {
         console.error(error);
         res.status(500).json({
