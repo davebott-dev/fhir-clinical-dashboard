@@ -12,7 +12,7 @@ router.get('/files/:patientId', controller.getFiles);
 router.post('/notes/create', controller.createNote);
 router.post('/files/upload', upload.single('file'), controller.uploadFile);
 
-// DELTE routes
+// DELETE routes
 router.post('/note/:noteId/delete', controller.deleteNote);
 router.post('/file/:fileId/delete', controller.deleteFile);
 

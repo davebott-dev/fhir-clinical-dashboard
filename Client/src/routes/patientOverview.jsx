@@ -107,6 +107,22 @@ useEffect(() => {
     }
 }, [notes]);
 
+const handleDeleteNote = async(noteId) => {
+  if(!window.confirm("Are you sure you want to delete this note?")) return;
+  try {
+    const response = await fetch(`http://localhost:5000/api/note/${noteId}/delete`, {
+      method: "POST"
+    });
+    if(!response.ok) {
+      throw new Error("error deleting note");
+    }
+    setNotes(prev=>prev.filter(note=>note.id!==noteId))
+    const data = await response.json()
+  } catch(error){
+    console.error(error)
+  } 
+}
+
   // storing data in varaibles for easier access 
 
   const cholesterolObservation = (patientObservations ?? []).find(

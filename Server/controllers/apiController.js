@@ -74,10 +74,12 @@ export const getNotes = async (req, res) => {
         try{
             const {noteId} = req.params;
 
-            const deleteItem = await db.orm.public.Note.delete({
-                where:{
-                    noteId
-                }
+            const deleteItem = await db.orm.public.Note.where({
+                id:noteId
+            }).delete();
+            return res.status(200).json({
+                message: "Note deleted successfully",
+                deletedNote: deleteItem
             })
         }catch(error) {
             console.error(error);
