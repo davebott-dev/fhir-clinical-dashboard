@@ -107,8 +107,7 @@ function EncounterDetail() {
         onChange={handleChange}
     >
         <Tab label="Details" value="1" />
-        <Tab label="Patient Chart" value="2" />
-        <Tab label="Encounter History" value="3" />
+        <Tab label="Encounter History" value="2" />
     </TabList>
 
     <div className="flex flex-wrap items-end justify-between gap-4">
@@ -372,9 +371,6 @@ function EncounterDetail() {
             </div>
             </TabPanel>
             <TabPanel value = "2" tabIndex={0}>
-                Patient Chart Tab
-            </TabPanel>
-            <TabPanel value = "3" tabIndex={0}>
                 Encounter History Tab
             </TabPanel>
             </TabContext>

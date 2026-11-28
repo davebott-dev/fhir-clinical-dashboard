@@ -122,6 +122,14 @@ const handleDeleteNote = async(noteId) => {
     console.error(error)
   } 
 }
+// function updates patient notes immediately for good UI
+const handleCreatedNote = (newNote) => {
+      setNotes(curr=> [
+        ...curr, //spread syntax to copy current content
+        newNote
+      ]);
+      setPage(0);
+    }
 
   // storing data in varaibles for easier access 
 
@@ -487,7 +495,7 @@ const handleDeleteNote = async(noteId) => {
 </div>
 
       </Card>
-      <NotesModal open={open} handleClose={handleClose} patientId={patientId} />
+      <NotesModal open={open} handleClose={handleClose} patientId={patientId} onNoteCreated={handleCreatedNote} />
 
     </main>
     

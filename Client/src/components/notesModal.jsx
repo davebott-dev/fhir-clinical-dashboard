@@ -3,7 +3,7 @@ import Modal from '@mui/material/Modal';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 
-function NotesModal({ open, handleClose,patientId }) {
+function NotesModal({ open, handleClose,patientId, onNoteCreated}) {
     const [note, setNote] = useState('');
     const [loading, setLoading] = useState(false);
     const practitionerId = sessionStorage.selectedProvider
@@ -26,10 +26,11 @@ function NotesModal({ open, handleClose,patientId }) {
 
                 })
             })
-                const data = await response.json();
         if(!response.ok) {
                         throw new Error(`Failed to create medication request${response.statusText}`);
                     }
+            const data = await response.json();
+            onNoteCreated?.(data);
         } catch(error) {
             console.error(error)
         } finally{
