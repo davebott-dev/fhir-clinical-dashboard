@@ -1,6 +1,6 @@
 import {useState, useEffect} from "react";
 import {Snackbar, Alert} from "@mui/material";
-import { Download, Edit, Star, Delete } from "@mui/icons-material";
+import { Download, Edit, Delete, UploadFile, TextSnippet } from "@mui/icons-material";
 import { yellow } from "@mui/material/colors";
 import { IconButton, Stack, Skeleton } from "@mui/material";
 
@@ -41,115 +41,207 @@ function PatientFiles() {
 
         setOpen(true); // Show the success Snackbar
     };
-
+ // TailwindCSS generated with help of GenAI
     return (
         <main className="min-h-screen bg-gray-50 px-4 py-8 sm:px-6 lg:px-8">
-            {/*Page Header*/}
-            <div className = "mx-auto max-w-6xl">
-                <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <h1 className="text-3xl font-bold tracking-tight text-gray-900">Patient Files</h1>
-                    <p className="mt-2 text-sm text-gray-600">View, upload, and manage patient files.</p>
-                </div>
-            {/* File Upload */}
-             <form action=""
-                method="POST"
-                encType="multipart/form-data"
-            >
-                <label className ="inline-flex cursor-pointer items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
-                    Upload File
-                    <input
-                        type="file"
-                        className = "sr-only"
-                        onChange={handleFileUpload}
-                    >
-                    </input>
-                    </label>
-            </form>
-            <Snackbar
-                open={open}
-                autoHideDuration={3000}
-                onClose={handleClose}
-            >
-                <Alert onClose={handleClose} severity="success" variant="filled" sx={{ width: '100%' }}>
-                    File uploaded successfully!
-                </Alert>
-            </Snackbar>
-            </div>
-            {/* Patient files section */}
-            <div className = "rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-                <div className="mb-4 flex items-center justify-between border-b border-gray-200 pb-4">
-                    <h2 className="text-lg font-semibold text-gray-900">Uploaded Files</h2>
-                    <span className="text-sm text-gray-500">{patientFiles.length} files</span>
-                </div>
-            </div>
-            {loading ? (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {[...Array(3)].map((_, index) => (
-                        <div key={index} className="bg-white p-4 rounded-lg shadow-md">
-                            <Skeleton variant="text" width="60%" height={30} />
-                            <Skeleton variant="rectangular" width="100%" height={100} className="mt-2" />
-                            <div>
-                                <Skeleton variant="circular" width={40} height={40} className="mt-2" />
-                                <Skeleton variant="circular" width={40} height={40} className="mt-2" />
-                                <Skeleton variant="circular" width={40} height={40} className="mt-2" />
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            ) : patientFiles.length > 0 ? 
-            (   
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {patientFiles.map((file, index) => {
-                        const handleDownload = () => {
-                            console.log(`Downloading file: ${file.name}`);
-                            // Implement file download logic here when backend is set up
-                        }
-                        return (
-                            <div key={index} className="group rounded-lg border border-gray-200 bg-white p-4 shadow-sm transition hover:shadow-md">
-                                <div className ="flex-h-11 w-11 items-center justify-center rounded-lg bg-gray-100 text-gray-500">
-                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                                    </svg>
-                                </div>
-                                <h3 className="truncate text-base font-semibold text-gray-800">{file.name}</h3>
-                                <p className = "mt-1 text-sm text-gray-500">{file.size} KB</p>
-                                <p className = "mt-1 text-sm text-gray-500">{file.uploadedAt}</p>
-                                <p className = "mt-1 text-sm text-gray-500">{file.uploadedBy}</p>
-                                <p className = "mt-1 text-sm text-gray-500">{file.description}</p>
-                                <p className = "mt-1 text-sm text-gray-500">Patient Document</p>
-                                {/* Action buttons for each file */}
-                                <div className = "mt-4 flex items-center justify-between">
-                                <Stack direction="row" spacing={1}>
-                                    <IconButton onClick={handleDownload} color="primary" size="small">
-                                        <Download fontSize="small" />
-                                    </IconButton>
-                                    <IconButton color="primary" size="small">
-                                        <Edit fontSize="small" />
-                                    </IconButton>
-                                    <IconButton color="primary" size="small">
-                                        <Star sx={{ color: yellow[500] }} />
-                                    </IconButton>
-                                    <IconButton color="primary" size="small">
-                                        <Delete fontSize="small" />
-                                    </IconButton>
-                                    </Stack>
-                                </div>
-                            </div>
-                        );
-                    })}
-                </div>
-            )   : (
-                <div className="flex flex-col items-center justify-center py-16 text-center">
-                            <h3 className="text-lg font-semibold text-gray-900">
-                                No patient files yet
-                            </h3>
+            <div className="mx-auto max-w-6xl space-y-8">
 
-                            <p className="mt-2 max-w-sm text-sm text-gray-500">
-                                Upload patient documents to make them available here.
+                {/* Page Header */}
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+                            Patient Files
+                        </h1>
+                        <p className="mt-2 text-sm text-gray-500">
+                            View, upload, and manage patient documents.
+                        </p>
+                    </div>
+
+                    {/* File Upload */}
+                    <form
+                        action=""
+                        method="POST"
+                        encType="multipart/form-data"
+                    >
+                        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus-within:outline-none focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-offset-2">
+                            <UploadFile fontSize="small" />
+                            Upload File
+                            <input
+                                type="file"
+                                className="sr-only"
+                                onChange={handleFileUpload}
+                            />
+                        </label>
+                    </form>
+                </div>
+
+                {/* Upload Notification */}
+                <Snackbar
+                    open={open}
+                    autoHideDuration={3000}
+                    onClose={handleClose}
+                    anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+                >
+                    <Alert
+                        onClose={handleClose}
+                        severity="success"
+                        variant="filled"
+                        sx={{ width: "100%" }}
+                    >
+                        File uploaded successfully!
+                    </Alert>
+                </Snackbar>
+
+                {/* Patient Files Section */}
+                <section className="rounded-xl border border-gray-200 bg-white shadow-sm">
+                    <div className="flex items-center justify-between border-b border-gray-200 px-6 py-5">
+                        <div>
+                            <h2 className="text-lg font-semibold text-gray-900">
+                                Uploaded Files
+                            </h2>
+                            <p className="mt-1 text-sm text-gray-500">
+                                Your patient's uploaded documents
                             </p>
                         </div>
-            )
-            }
+
+                        <span className="rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-600">
+                            {patientFiles.length} files
+                        </span>
+                    </div>
+
+                    <div className="p-6">
+
+                        {/* Loading Skeletons */}
+                        {loading ? (
+                            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                                {[...Array(3)].map((_, index) => (
+                                    <div
+                                        key={index}
+                                        className="rounded-lg border border-gray-200 p-5"
+                                    >
+                                        <Skeleton variant="rectangular" width={44} height={44} />
+                                        <Skeleton variant="text" width="65%" height={30} className="mt-3" />
+                                        <Skeleton variant="text" width="40%" />
+                                        <Skeleton variant="text" width="80%" />
+                                        <div className="mt-4 flex gap-2">
+                                            <Skeleton variant="circular" width={32} height={32} />
+                                            <Skeleton variant="circular" width={32} height={32} />
+                                            <Skeleton variant="circular" width={32} height={32} />
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : patientFiles.length > 0 ? (
+
+                            /* File Cards */
+                            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                                {patientFiles.map((file) => (
+                                    <div
+                                        key={file.id}
+                                        className="group flex flex-col rounded-xl border border-gray-200 bg-white p-5 transition duration-200 hover:border-blue-200 hover:shadow-md"
+                                    >
+                                        <div className="flex items-start justify-between">
+                                            <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                                                <TextSnippet />
+                                            </div>
+
+                                            <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600">
+                                                Patient Document
+                                            </span>
+                                        </div>
+
+                                        <div className="mt-4 min-w-0 flex-1">
+                                            <h3 className="truncate text-base font-semibold text-gray-900">
+                                                {file.name}
+                                            </h3>
+
+                                            <p className="mt-1 text-sm text-gray-500">
+                                                {file.size} KB
+                                            </p>
+
+                                            <div className="mt-4 space-y-2 border-t border-gray-100 pt-3">
+                                                <p className="text-sm text-gray-500">
+                                                    <span className="font-medium text-gray-700">Uploaded:</span>{" "}
+                                                    {file.uploadedAt}
+                                                </p>
+
+                                                <p className="text-sm text-gray-500">
+                                                    <span className="font-medium text-gray-700">Uploaded by:</span>{" "}
+                                                    {file.uploadedBy}
+                                                </p>
+
+                                                {file.description && (
+                                                    <p className="text-sm text-gray-500">
+                                                        {file.description}
+                                                    </p>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {/* File Actions */}
+                                        <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3">
+                                            <span className="text-xs font-medium text-gray-400">
+                                                File actions
+                                            </span>
+
+                                            <Stack direction="row" spacing={0.5}>
+                                                <IconButton
+                                                    onClick={() => handleDownload(file)}
+                                                    color="primary"
+                                                    size="small"
+                                                    title="Download file"
+                                                >
+                                                    <Download fontSize="small" />
+                                                </IconButton>
+
+                                                <IconButton
+                                                    color="primary"
+                                                    size="small"
+                                                    title="Edit file"
+                                                >
+                                                    <Edit fontSize="small" />
+                                                </IconButton>
+
+                                                <IconButton
+                                                    size="small"
+                                                    title="Mark as favorite"
+                                                >
+                                                    <Star sx={{ color: yellow[700] }} fontSize="small" />
+                                                </IconButton>
+
+                                                <IconButton
+                                                    color="error"
+                                                    size="small"
+                                                    title="Delete file"
+                                                >
+                                                    <Delete fontSize="small" />
+                                                </IconButton>
+                                            </Stack>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+
+                        ) : (
+
+                            /* Empty State */
+                            <div className="flex flex-col items-center justify-center py-16 text-center">
+                                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gray-100 text-gray-400">
+                                    <TextSnippet sx={{ fontSize: 32 }} />
+                                </div>
+
+                                <h3 className="mt-4 text-lg font-semibold text-gray-900">
+                                    No patient files yet
+                                </h3>
+
+                                <p className="mt-2 max-w-sm text-sm text-gray-500">
+                                    Upload patient documents to make them available here.
+                                </p>
+                            </div>
+                        )}
+                    </div>
+                </section>
+            </div>
         </main>
     );
 }  
