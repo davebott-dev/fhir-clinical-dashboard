@@ -44,9 +44,44 @@ function PatientFiles() {
 
     const handleFileUpload = (e) => {
         const file = document.forms[0].submit() ; // autosubmit form on upload
-
         setOpen(true); // Show the success Snackbar
     };
+
+    const handleDelete = async(fileId) => {
+          if(!window.confirm("Are you sure you want to delete this file?")) return;
+  try {
+    const response = await fetch(`http://localhost:5000/api/file/${fileId}/delete`, {
+      method: "POST"
+    });
+    if(!response.ok) {
+      throw new Error("error deleting note");
+    }
+    setPatientFiles(prev=>prev.filter(file=>file.id!==fileId))
+    const data = await response.json()
+  } catch(error){
+    console.error(error)
+  } 
+    }
+
+    const handleDownload = (file) => {
+    const blob = new Blob(
+        [new Uint8Array(file.data)],
+        { type: 'application/pdf' }
+    );
+
+    const url = window.URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = file.fileName;
+
+    document.body.appendChild(link);
+    link.click();
+
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+};
+
  // TailwindCSS generated with help of GenAI
     return (
         <main className="min-h-screen bg-gray-50 px-4 py-8 sm:px-6 lg:px-8">
@@ -176,7 +211,7 @@ function PatientFiles() {
                                             </h3>
 
                                             <p className="mt-1 text-sm text-gray-500">
-                                                {file.size} KB
+                                                {(file.fileSize/1024).toFixed(2)} KB
                                             </p>
 
                                             <div className="mt-4 space-y-2 border-t border-gray-100 pt-3">
@@ -212,6 +247,7 @@ function PatientFiles() {
                                                     color="error"
                                                     size="small"
                                                     title="Delete file"
+                                                    onClick={()=>handleDelete(file.id)}
                                                 >
                                                     <Delete fontSize="small" />
                                                 </IconButton>

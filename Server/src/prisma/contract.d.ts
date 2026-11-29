@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'a5439fe82f7be901cccf450983753b72f8c643156bbc8949b5e6ca6bc8b4681f'>;
+  StorageHashBase<'a14adf7fabcff5044bf203ff586b219de7759a1383a71957c31b45369116746f'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -307,6 +307,7 @@ export namespace Models {
     createdAt: FieldOutputTypes['public']['File']['createdAt'];
     data: FieldOutputTypes['public']['File']['data'];
     fileName: FieldOutputTypes['public']['File']['fileName'];
+    fileSize: FieldOutputTypes['public']['File']['fileSize'];
     id: FieldOutputTypes['public']['File']['id'];
     patientId: FieldOutputTypes['public']['File']['patientId'];
     practitionerId: FieldOutputTypes['public']['File']['practitionerId'];
@@ -367,6 +368,12 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly fileSize: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
                   readonly many: false;
                 };
                 readonly id: {
@@ -477,6 +484,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly fileSize: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -498,6 +509,7 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly data: { readonly column: 'data' };
                 readonly fileName: { readonly column: 'fileName' };
+                readonly fileSize: { readonly column: 'fileSize' };
                 readonly id: { readonly column: 'id' };
                 readonly patientId: { readonly column: 'patientId' };
                 readonly practitionerId: { readonly column: 'practitionerId' };

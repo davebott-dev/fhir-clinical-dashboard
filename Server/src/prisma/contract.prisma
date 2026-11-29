@@ -3,6 +3,7 @@ model File {
   id             Int      @id @default(autoincrement())
   createdAt      DateTime @default(now())
   fileName       String?
+  fileSize       Int
   data           Bytes
   patientId      String
   practitionerId String

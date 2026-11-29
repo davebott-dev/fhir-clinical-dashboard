@@ -61,6 +61,7 @@ export const getNotes = async (req, res) => {
             const newUpload = await db.orm.public.File.create({
                 fileName: req.file.originalname,
                 data: req.file.buffer,
+                fileSize: req.file.size,
                 patientId: req.body.patientId,
                 practitionerId: req.body.practitionerId
             })
@@ -97,10 +98,12 @@ export const getNotes = async (req, res) => {
         try{
             const {fileId} = req.params;
 
-            const deleteItem = await db.orm.public.File.delete({
-                where:{
-                    fileId
-                }
+            const deleteItem = await db.orm.public.File.where({
+                id:fileId
+            }).delete();
+            return res.status(200).json({
+                message: "File deleted successfully",
+                deletedFile: deleteItem
             })
         }catch(error) {
             console.error(error);
