@@ -6,6 +6,7 @@ import moment from 'moment';
 import AddIcon from '@mui/icons-material/Add';
 import IconButton from '@mui/material/IconButton';
 import NotesModal from '../components/notesModal.jsx';
+import {FormControl,InputLabel,Select,MenuItem} from '@mui/material';
 import { FileText, CalendarDays, UserRound, Trash2 } from 'lucide-react';
 
 function PatientOverview() {
@@ -14,11 +15,22 @@ function PatientOverview() {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [patientObservations, setPatientObservations] =useState([]);
+  const [selectedObservationId, setSelectedObservationId] = useState('');
   const [notes, setNotes] = useState([]);
   const [loadNotes, setLoadNotes] = useState(false);
   const [practitionerNames, setPractitionerNames] =useState([]);
   const handleOpen = () => setOpen(true);
   const handleClose = () => setOpen(false);
+
+const chartObservations = patientObservations.filter(
+    el => typeof el.resource?.valueQuantity?.value === 'number'
+);
+
+const selectedObservation =
+    chartObservations.find(
+        el => el.resource?.id === selectedObservationId
+    ) || chartObservations[0];
+
 
   useEffect(() => {
         const fetchData = async () => {
@@ -31,6 +43,7 @@ function PatientOverview() {
           }
           const data = await response.json();
           setPatientObservations(data.entry ?? []);
+          console.log("observations",data)
       } catch(error){
         console.error('Error fetching patient observations:', error);
       } finally {
@@ -132,16 +145,6 @@ const handleCreatedNote = (newNote) => {
     }
 
   // storing data in varaibles for easier access 
-
-  const cholesterolObservation = (patientObservations ?? []).find(
-    observation =>
-      observation.resource?.code?.coding?.some(
-        coding => coding.code === '2093-3'
-      )
-  );
-
-  const cholesterol =
-    cholesterolObservation?.resource?.valueQuantity?.value;
 
   const address = patient?.address?.[0];
 
@@ -275,88 +278,156 @@ const handleCreatedNote = (newNote) => {
 
       {/* Laboratory Results */}
       <Card
-        title="Laboratory Results"
-        subtitle="Available patient laboratory observations"
-      >
-        {cholesterol == null ? (
-          <p className="py-8 text-center text-sm text-slate-500">
-            No cholesterol result available.
-          </p>
-        ) : (
-          <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-2">
+    title="Laboratory Results"
+    subtitle="Available patient laboratory observations"
+>
+        <div>
+            {/* Observation Selection */}
+            <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h3 className="text-sm font-semibold text-slate-700">
+                        Select Observation
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-1">
+                        Choose a laboratory result to visualize.
+                    </p>
+                </div>
 
-            <div>
-              <p className="text-sm font-medium text-slate-500">
-                Total Cholesterol
-              </p>
+           <FormControl size="small" className="w-full sm:w-72">
+    <InputLabel id="observation-select-label">
+        Observation
+    </InputLabel>
 
-              <div className="mt-2 flex items-baseline gap-2">
-                <span className="text-5xl font-bold tracking-tight text-slate-900">
-                  {cholesterol}
-                </span>
-                <span className="text-sm text-slate-500">mg/dL</span>
-              </div>
-
-              <p className="mt-3 text-xs text-slate-500">
-                Reference threshold shown: 200 mg/dL
-              </p>
-
-              <div className="mt-4 inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
-                {cholesterol < 200
-                  ? 'Below 200 mg/dL'
-                  : 'At or above 200 mg/dL'}
-              </div>
+    <Select
+        labelId="observation-select-label"
+        value={selectedObservation?.resource?.id || ''}
+        label="Observation"
+        onChange={(e) => setSelectedObservationId(e.target.value)}
+    >
+        {chartObservations.map(obs => (
+            <MenuItem
+                key={obs.resource.id}
+                value={obs.resource.id}
+            >
+                {obs.resource?.code?.text ||
+                    obs.resource?.code?.coding?.[0]?.display ||
+                    'Unnamed Observation'}
+            </MenuItem>
+        ))}
+    </Select>
+</FormControl>
             </div>
 
-            <div className="min-w-0">
-              <Chart>
-                <Title text="Total Cholesterol (mg/dL)" />
-                <YAxis
-                  min={0}
-                  max={300}
-                  tickInterval={50}
-                  plotBands={[
-                    {
-                      from: 0,
-                      to: 200,
-                      color: 'rgba(34, 197, 94, 0.15)',
-                    },
-                    {
-                      from: 200,
-                      to: 300,
-                      color: 'rgba(239, 68, 68, 0.15)',
-                    },
-                  ]}
-                />
-                <GaugeSeries
-                  options={{
-                    name: 'Total Cholesterol',
-                    data: [
-                      {
-                        name: 'Total Cholesterol',
-                        y: Math.min(cholesterol, 300),
-                      },
-                    ],
-                    dataLabels: {
-                      enabled: true,
-                      format: '{y} mg/dL',
-                    },
-                    tooltip: {
-                      pointFormat: '<b>{point.y} mg/dL</b>',
-                    },
-                  }}
-                />
-              </Chart>
-            </div>
-          </div>
-        )}
+            {/* Selected Observation */}
+            {selectedObservation && (
+                <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-2">
 
-        {cholesterol > 300 && (
-          <p className="mt-3 text-sm text-amber-700">
-            Actual result exceeds the gauge scale of 300 mg/dL.
-          </p>
-        )}
-      </Card>
+                    <div>
+                        <p className="text-sm font-medium text-slate-500">
+                            {selectedObservation?.resource?.code?.text}
+                        </p>
+
+                        <div className="mt-2 flex items-baseline gap-2">
+                            <span className="text-5xl font-bold tracking-tight text-slate-900">
+                                {selectedObservation?.resource?.valueQuantity?.value}
+                            </span>
+
+                            <span className="text-sm text-slate-500">
+                                {selectedObservation?.resource?.valueQuantity?.unit}
+                            </span>
+                        </div>
+
+                        <p className="mt-3 text-xs text-slate-500">
+                            {selectedObservation.resource?.effectiveDateTime
+                                ? `Recorded: ${moment(selectedObservation.resource?.effectiveDateTime).format("MMMM DD, YYYY")}`
+                                : 'Date unavailable'}
+                        </p>
+
+                        <div className="mt-4 inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+                            {selectedObservation.resource?.referenceRange?.[0]?.low?.value != null &&
+                            selectedObservation?.resource?.valueQuantity?.value < selectedObservation.resource?.referenceRange[0].low.value
+                                ? 'Below reference range'
+                                : selectedObservation.resource?.referenceRange?.[0]?.high?.value != null &&
+                                  selectedObservation?.resource?.valueQuantity?.value > selectedObservation.resource?.referenceRange[0].high.value
+                                    ? 'Above reference range'
+                                    : selectedObservation.resource?.referenceRange?.length
+                                        ? 'Within reference range'
+                                        : 'No reference range available'}
+                        </div>
+                    </div>
+
+                    {/* Dynamic Gauge
+                      configured with help of highcharts docs + GenAI
+                    */}
+                    <div className="min-w-0">
+                        {(() => {
+                            const range = selectedObservation.resource?.referenceRange?.[0];
+                            const low = range?.low?.value;
+                            const high = range?.high?.value;
+
+                            const chartMax = Math.max(
+                                selectedObservation?.resource?.valueQuantity?.value,
+                                high ?? 0,
+                                low ?? 0,
+                                1
+                            ) * 1.25;
+
+                            const plotBands = high != null
+                                ? [
+                                    ...(low != null && low > 0
+                                        ? [{
+                                            from: 0,
+                                            to: low,
+                                            color: 'rgba(239, 68, 68, 0.15)'
+                                        }]
+                                        : []),
+                                    {
+                                        from: low ?? 0,
+                                        to: high,
+                                        color: 'rgba(34, 197, 94, 0.15)'
+                                    },
+                                    {
+                                        from: high,
+                                        to: chartMax,
+                                        color: 'rgba(239, 68, 68, 0.15)'
+                                    }
+                                ]
+                                : [];
+
+                            return (
+                                <Chart>
+                                    <Title text={selectedObservation?.resource?.code?.text} />
+
+                                    <YAxis
+                                        min={0}
+                                        max={chartMax}
+                                        plotBands={plotBands}
+                                    />
+
+                                    <GaugeSeries
+                                        options={{
+                                            name: selectedObservation?.resource?.code?.text,
+                                            data: [{
+                                                name: selectedObservation?.resource?.code?.text,
+                                                y: selectedObservation?.resource?.valueQuantity?.value
+                                            }],
+                                            dataLabels: {
+                                                enabled: true,
+                                                format: `{y} ${selectedObservation?.resource?.valueQuantity?.unit}`
+                                            },
+                                            tooltip: {
+                                                pointFormat: `<b>{point.y} ${selectedObservation?.resource?.valueQuantity?.unit}</b>`
+                                            }
+                                        }}
+                                    />
+                                </Chart>
+                            );
+                        })()}
+                    </div>
+                </div>
+            )}
+        </div>
+</Card>
 
       {/* Additional Observations */}
       <Card

@@ -262,7 +262,7 @@ return (
                 </h2>
 
                 <p className="mt-3 text-xs text-slate-500">
-                    Issued: {observationData.effectiveDateTime}
+                    Issued: {moment(observationData.effectiveDateTime).format("MMMM DD, YYYY")}
                 </p>
             </div>
         </div>
