@@ -12,6 +12,7 @@ function PatientFiles() {
     const [action, setAction] = useState(''); // State to track which route to search for
     const [loading, setLoading] = useState(false); // State to track loading status
     const [patientFiles, setPatientFiles] = useState([]); // State to store patient files
+    const [practitionerNames, setPractitionerNames] =useState([]);
     const {patientId} = useParams();
     const practitionerId = sessionStorage.selectedProvider;
 
@@ -34,6 +35,51 @@ function PatientFiles() {
         };
         fetchData();
     }, [patientFiles.length]);
+
+    useEffect(() => {
+    const fetchPractitioners = async () => {
+        const practitionerIds = [
+            ...new Set(patientFiles.map(file => file.practitionerId))
+        ];
+
+        try {
+            const results = await Promise.all(
+                practitionerIds.map(async (id) => {
+                    const response = await fetch(
+                        `https://hapi.fhir.org/baseR4/Practitioner/${id}`
+                    );
+
+                    if (!response.ok) {
+                        throw new Error(`Failed to fetch practitioner ${id}`);
+                    }
+
+                    const data = await response.json();
+
+                    return {
+                        id,
+                        name: data.name?.[0]
+                            ? `${data.name[0].given?.join(' ') || ''} ${data.name[0].family || ''}`.trim()
+                            : 'Unknown Practitioner'
+                    };
+                })
+            );
+
+            const names = Object.fromEntries(
+                results.map(item => [item.id, item.name])
+            );
+
+            setPractitionerNames(names);
+
+        } catch (error) {
+            console.error('Error fetching practitioners:', error);
+        }
+    };
+
+    if (patientFiles.length > 0) {
+        fetchPractitioners();
+    }
+}, [patientFiles]);
+
 
     const handleClose = (e, reason) => {
         if (reason === 'clickaway') {
@@ -222,7 +268,7 @@ function PatientFiles() {
 
                                                 <p className="text-sm text-gray-500">
                                                     <span className="font-medium text-gray-700">Uploaded by:</span>{" "}
-                                                    Practitioner ID: {file.practitionerId}
+                                                    {practitionerNames[file.practitionerId] || 'Loading...'}
                                                 </p>
                                             </div>
                                         </div>
