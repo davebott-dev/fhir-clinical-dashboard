@@ -9,6 +9,9 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import EditModal from '../components/editModal';
+import { CalendarDays } from 'lucide-react';
+import { History } from 'lucide-react';
+import moment from 'moment';
 
 function EncounterDetail() {
     const {patientId, encounterId} = useParams();
@@ -19,10 +22,12 @@ function EncounterDetail() {
     );
     const [value, setValue] = useState('1');
     const [loading, setLoading] = useState(false);
+    const [loadingHistory, setLoadingHistory] = useState(false);
     const [practitioner, setPractitioner] = useState({});
     const handleOpenEdit = () => setOpenEdit(true);
     const handleCloseEdit= () =>setOpenEdit(false);
     const [openEdit, setOpenEdit] = useState(false);
+    const [encounterHistory, setEncounterHistory] =useState([]);
 
     console.log(encounterData);
 
@@ -47,7 +52,7 @@ function EncounterDetail() {
             }
         }
         fetchEncounter();
-    }, [encounterId])
+    }, [encounterId]);
 
     useEffect(()=> {
         if(!encounterData?.participant) return;
@@ -76,6 +81,26 @@ function EncounterDetail() {
     };
     fetchData();
     },[encounterData]);
+
+    useEffect(() => {
+        const fetchEncounterHistory = async() => {
+            try{
+                setLoadingHistory(true);
+                const response = await fetch( `https://hapi.fhir.org/baseR4/Encounter/${encounterId}/_history`)
+                if(!response.ok) {
+                    throw new Error('unable to fetch encounter history');
+                }
+                const data = await response.json();
+                setEncounterHistory(data.entry);
+                console.log("encounter history", data)
+            }catch(error) {
+                console.error(error)
+            }finally{
+                setLoadingHistory(false);
+            }
+        }
+        fetchEncounterHistory();
+    }, [encounterId, encounterHistory.length]);
 
     const handleDeleteEncounter= async() => {
       if (window.confirm('Are you sure you want to delete this encounter?')) {
@@ -370,9 +395,100 @@ function EncounterDetail() {
                 </div>
             </div>
             </TabPanel>
-            <TabPanel value = "2" tabIndex={0}>
-                Encounter History Tab
-            </TabPanel>
+            <TabPanel value="2" tabIndex={0}>
+    <div className="p-6 bg-white rounded-xl">
+
+        {/* Header */}
+        <div className="flex items-center justify-between mb-6">
+            <div>
+                <h2 className="text-xl font-semibold text-gray-800">
+                    Encounter History
+                </h2>
+                <p className="text-sm text-gray-500 mt-1">
+                    View this patient encounter's update history.
+                </p>
+            </div>
+            <span className="text-sm text-gray-500">
+                {/* Encounter count */}
+                {encounterHistory.length}
+            </span>
+        </div>
+
+        {/* Encounter List */}
+        <div className="space-y-4">
+
+            {/* Encounter Card */}
+            {encounterHistory.map((encounter) => {
+                return(
+            <div className="border border-gray-200 rounded-lg p-5 hover:border-blue-300 hover:shadow-sm transition">
+                <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-start gap-4">
+                        <div className="bg-blue-50 p-3 rounded-lg">
+                            <CalendarDays className="text-blue-600 w-5 h-5" />
+                        </div>
+
+                        <div>
+                            <h3 className="font-semibold text-gray-800">
+                                {encounter.resource?.type?.[0]?.text}
+                            </h3>
+                            <p className="text-sm text-gray-500 mt-1">
+                                {moment(encounter.resource?.period?.start).format("MMMM DD, YYYY")}
+                            </p>
+                        </div>
+                    </div>
+
+                   <div className="flex items-center gap-2 flex-wrap justify-end">
+    <span className="px-3 py-1 text-xs font-medium rounded-full bg-green-100 text-green-700">
+        {encounter.resource?.status}
+    </span>
+
+    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-semibold">
+        <History className="w-3.5 h-3.5" />
+        v{encounter.resource?.meta?.versionId || "N/A"}
+    </span>
+</div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5 pt-4 border-t border-gray-100">
+
+                    <div>
+                        <p className="text-xs text-gray-400 uppercase tracking-wide">
+                            Provider
+                        </p>
+                        <p className="text-sm text-gray-700 mt-1">
+                           {encounter.resource?.participant?.find(el=>el?.type?.[0]?.coding?.[0]?.code === "PPRF")?.individual?.display || "N/A"}
+                        </p>
+                    </div>
+
+                    <div>
+                        <p className="text-xs text-gray-400 uppercase tracking-wide">
+                            Encounter Type
+                        </p>
+                        <p className="text-sm text-gray-700 mt-1">
+                            {encounter.resource?.class?.display}
+                        </p>
+                    </div>
+
+                    <div>
+                        <p className="text-xs text-gray-400 uppercase tracking-wide">
+                            Reason
+                        </p>
+                        <p className="text-sm text-gray-700 mt-1">
+                            {encounter.resource?.reasonCode?.[0]?.text}
+                        </p>
+                    </div>
+
+
+
+                </div>
+            </div>
+                )
+            })}
+ 
+
+        </div>
+    </div>
+</TabPanel>
             </TabContext>
                 <EditModal open={openEdit} handleClose={handleCloseEdit} resourceType="Encounter" resourceId={encounterData.id}
                     onUpdate={(updatedEncounter)=>{
